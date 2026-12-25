@@ -58,6 +58,11 @@ jobs:
                       '<int key="IBDocument.SystemTarget">2048</int>',
                   )
                   nt = re.sub(
+                      r'<real value="12(?:80|96)" key="NS\.object\.0"',
+                      '<real value="2048" key="NS.object.0"',
+                      nt,
+                  )
+                  nt = re.sub(
                       r'(<deployment\b[^>]*?)\bversion="12(?:80|96)"',
                       r'\1version="2048"',
                       nt,
