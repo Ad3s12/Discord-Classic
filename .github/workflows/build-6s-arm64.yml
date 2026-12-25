@@ -42,7 +42,6 @@ jobs:
             -target "Discord" \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
             CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
             ARCHS=arm64 \
             VALID_ARCHS=arm64 \
