@@ -1,0 +1,108 @@
+name: Build Discord Classic (arm64, iPhone 6S)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master, build-6s-arm64 ]
+
+jobs:
+  build-ios-arm64:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Disable legacy JailCoder build phase
+        run: |
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+          p = Path("src/Discord Classic.xcodeproj/project.pbxproj")
+          text = p.read_text(encoding="utf-8")
+          new_text, count = re.subn(
+              r'shellScript = "export CODESIGN_ALLOCATE=/Library/JailCoder/codesign_allocate[^\n]*;',
+              'shellScript = "true";',
+              text,
+          )
+          if count:
+              p.write_text(new_text, encoding="utf-8")
+              print(f"Disabled {count} JailCoder script phase(s).")
+          else:
+              print("JailCoder phase not found (skipping).")
+          EOF
+
+      - name: Build arm64 app with xcodebuild
+        run: |
+          xcodebuild \
+            -project "src/Discord Classic.xcodeproj" \
+            -target "Discord" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
+            ARCHS=arm64 \
+            VALID_ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=10.3 \
+            SDKROOT=iphoneos \
+            ENABLE_BITCODE=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            GCC_TREAT_WARNINGS_AS_ERRORS=NO \
+            OTHER_CFLAGS="-w" \
+            clean build
+
+      - name: Add compiled LaunchScreen.storyboardc for native iPhone 6S resolution
+        run: |
+          APP=$(find build/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Found app: $APP"
+          ibtool \
+            --errors --warnings --notices \
+            --output-format human-readable-text \
+            --compile "$APP/LaunchScreen.storyboardc" \
+            --target-device iphone --target-device ipad \
+            --minimum-deployment-target 10.3 \
+            "LaunchScreen.storyboard"
+
+          PLIST="$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Delete :UILaunchStoryboardName" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UILaunchStoryboardName string LaunchScreen" "$PLIST"
+
+          /usr/libexec/PlistBuddy -c "Delete :UIRequiredDeviceCapabilities" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UIRequiredDeviceCapabilities array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :UIRequiredDeviceCapabilities:0 string arm64" "$PLIST"
+
+          /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 10.3" "$PLIST" 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string 10.3" "$PLIST"
+
+      - name: Ad-hoc sign and verify binary
+        run: |
+          APP=$(find build/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          EXEC=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist")
+          codesign --force --deep --sign - "$APP"
+          echo "=== lipo -info ==="
+          lipo -info "$APP/$EXEC"
+          echo "=== LC_VERSION_MIN / LC_BUILD_VERSION ==="
+          otool -l "$APP/$EXEC" | grep -A 4 -E "LC_VERSION_MIN_IPHONEOS|LC_BUILD_VERSION" || true
+
+      - name: Package IPA
+        run: |
+          APP=$(find build/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          cd build
+          zip -qr "Discord-Classic-0.9.7-arm64-6S.ipa" Payload
+          ls -lh "Discord-Classic-0.9.7-arm64-6S.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Discord-Classic-0.9.7-arm64-6S
+          path: build/Discord-Classic-0.9.7-arm64-6S.ipa
