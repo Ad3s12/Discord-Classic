@@ -16,7 +16,7 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Disable legacy JailCoder build phase
+      - name: Patch project.pbxproj (JailCoder phase & duplicate resources)
         run: |
           python3 - <<'EOF'
           import re
@@ -29,10 +29,23 @@ jobs:
               text,
           )
           if count:
-              p.write_text(new_text, encoding="utf-8")
               print(f"Disabled {count} JailCoder script phase(s).")
           else:
               print("JailCoder phase not found (skipping).")
+
+          # Remove duplicate DirectMessages.png / DirectMessages@2x.png entries in Resources build phase
+          dup_ids = [
+              "2F1121032F4E913F00159D64",
+              "2F1121042F4E913F00159D64",
+          ]
+          lines = new_text.splitlines(keepends=True)
+          filtered = [
+              ln for ln in lines
+              if not any(did in ln and "in Resources */," in ln for did in dup_ids)
+          ]
+          removed = len(lines) - len(filtered)
+          print(f"Removed {removed} duplicate resource build-phase line(s).")
+          p.write_text("".join(filtered), encoding="utf-8")
           EOF
 
       - name: Build arm64 app with xcodebuild
