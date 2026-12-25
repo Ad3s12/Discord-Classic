@@ -46,6 +46,31 @@ jobs:
           removed = len(lines) - len(filtered)
           print(f"Removed {removed} duplicate resource build-phase line(s).")
           p.write_text("".join(filtered), encoding="utf-8")
+
+          # Bump legacy iOS 5.x IB deployment targets (1280/1296) to iOS 8.0 (2048)
+          # because Xcode 16 ibtool rejects IB documents targeting earlier than iOS 7.
+          ib_patched = 0
+          for ext in ("*.xib", "*.storyboard"):
+              for f in Path("src/Assets").rglob(ext):
+                  t = f.read_text(encoding="utf-8")
+                  nt = t.replace(
+                      '<int key="IBDocument.SystemTarget">1280</int>',
+                      '<int key="IBDocument.SystemTarget">2048</int>',
+                  )
+                  nt = re.sub(
+                      r'(<deployment\b[^>]*?)\bversion="12(?:80|96)"',
+                      r'\1version="2048"',
+                      nt,
+                  )
+                  nt = re.sub(
+                      r'(<deployment\b[^>]*?)\bdefaultVersion="12(?:80|96)"',
+                      r'\1defaultVersion="2048"',
+                      nt,
+                  )
+                  if nt != t:
+                      f.write_text(nt, encoding="utf-8")
+                      ib_patched += 1
+          print(f"Updated deployment target in {ib_patched} XIB/storyboard file(s).")
           EOF
 
       - name: Build arm64 app with xcodebuild
