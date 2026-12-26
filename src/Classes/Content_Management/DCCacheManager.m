@@ -408,12 +408,14 @@ static DCUserInfo *DCCacheUserInfoSnapshot(DCUserInfo *info) {
 }
 
 - (void)dealloc {
+#if !OS_OBJECT_USE_OBJC
     if (self.cacheQueue) {
         dispatch_release(self.cacheQueue);
     }
     if (self.layoutCacheQueue) {
         dispatch_release(self.layoutCacheQueue);
     }
+#endif
 }
 
 // --- Message cache ---
