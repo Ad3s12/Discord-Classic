@@ -107,10 +107,10 @@ jobs:
           ibtool \
             --errors --warnings --notices \
             --output-format human-readable-text \
-            --compile "$APP/LaunchScreen.storyboardc" \
+            --compile "$PWD/$APP/LaunchScreen.storyboardc" \
             --target-device iphone --target-device ipad \
             --minimum-deployment-target 10.3 \
-            "LaunchScreen.storyboard"
+            "$PWD/LaunchScreen.storyboard"
 
           PLIST="$APP/Info.plist"
           /usr/libexec/PlistBuddy -c "Delete :UILaunchStoryboardName" "$PLIST" 2>/dev/null || true
