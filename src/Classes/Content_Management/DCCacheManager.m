@@ -66,7 +66,7 @@ void DCCacheGuildProfileStep(DCCacheGuildDecodeStep step, CFAbsoluteTime start) 
 @property (strong, nonatomic) NSMutableDictionary *emojiCache;
 @property (strong, nonatomic) NSMutableDictionary *layoutCache;
 @property (strong, nonatomic) NSMutableDictionary *textLayoutFrameCache;
-@property (nonatomic, assign) dispatch_queue_t cacheQueue;
+@property (nonatomic, strong) dispatch_queue_t cacheQueue;
 @property (nonatomic, strong) NSObject *gatewayCheckpointLock;
 @property (nonatomic, assign) NSUInteger checkpointGeneration;
 @property (nonatomic, strong) NSDictionary *lastSavedUserRecords;
@@ -75,7 +75,7 @@ void DCCacheGuildProfileStep(DCCacheGuildDecodeStep step, CFAbsoluteTime start) 
 @property (nonatomic, strong) NSDictionary *userCacheChanges;
 @property (nonatomic, assign) NSUInteger userCacheDeltaWrites;
 @property (nonatomic, assign) NSUInteger userCacheComparisonEpoch;
-@property (nonatomic, assign) dispatch_queue_t layoutCacheQueue;
+@property (nonatomic, strong) dispatch_queue_t layoutCacheQueue;
 - (BOOL)writeDurableArchive:(id)root path:(NSString *)path label:(NSString *)label;
 - (NSString *)userInfoCachePath;
 - (void)resetUserCacheComparison;

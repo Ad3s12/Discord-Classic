@@ -61,7 +61,11 @@ typedef void(^SDWebImagePrefetcherCompletionBlock)(NSUInteger noOfFinishedUrls, 
 /**
  * Queue options for Prefetcher. Defaults to Main Queue.
  */
+#if OS_OBJECT_USE_OBJC
+@property (nonatomic, strong) dispatch_queue_t prefetcherQueue;
+#else
 @property (nonatomic, assign) dispatch_queue_t prefetcherQueue;
+#endif
 
 @property (weak, nonatomic) id <SDWebImagePrefetcherDelegate> delegate;
 
