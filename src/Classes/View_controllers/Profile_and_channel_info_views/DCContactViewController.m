@@ -57,6 +57,10 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    if ([self respondsToSelector:@selector(setEdgesForExtendedLayout:)]) {
+        self.edgesForExtendedLayout = UIRectEdgeNone;
+        self.extendedLayoutIncludesOpaqueBars = NO;
+    }
     [DCInterfaceStyle applyNavigationTitleStyleToBar:self.navBar];
     [self.navBar setBackgroundImage:[DCInterfaceStyle navigationBarBackgroundImage]
                       forBarMetrics:UIBarMetricsDefault];
@@ -313,6 +317,13 @@
 }
 
 /*table view*/
+- (void)tableView:(UITableView *)tableView
+  willDisplayCell:(UITableViewCell *)cell
+forRowAtIndexPath:(NSIndexPath *)indexPath {
+    cell.backgroundColor = [UIColor clearColor];
+    cell.contentView.backgroundColor = [UIColor clearColor];
+}
+
 - (NSInteger)tableView:(UITableView *)tableView
     numberOfRowsInSection:(NSInteger)section {
     if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hackyMode"] == NO) {

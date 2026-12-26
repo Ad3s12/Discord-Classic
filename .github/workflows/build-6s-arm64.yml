@@ -123,6 +123,12 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 10.3" "$PLIST" 2>/dev/null || \
             /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string 10.3" "$PLIST"
 
+          /usr/libexec/PlistBuddy -c "Delete :UIViewControllerBasedStatusBarAppearance" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$PLIST"
+
+          /usr/libexec/PlistBuddy -c "Delete :UIStatusBarStyle" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UIStatusBarStyle string UIStatusBarStyleLightContent" "$PLIST"
+
       - name: Ad-hoc sign and verify binary
         run: |
           APP=$(find build/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)

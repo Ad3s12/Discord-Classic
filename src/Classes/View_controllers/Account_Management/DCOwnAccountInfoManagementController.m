@@ -68,6 +68,12 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    if ([self respondsToSelector:@selector(setEdgesForExtendedLayout:)]) {
+        self.edgesForExtendedLayout = UIRectEdgeNone;
+        self.extendedLayoutIncludesOpaqueBars = NO;
+    }
+    self.tableView.backgroundView = nil;
+    self.tableView.backgroundColor = [UIColor colorWithRed:0.1215686f green:0.1254902f blue:0.1411765f alpha:1.0f];
     [DCInterfaceStyle applyNavigationTitleStyleToBar:self.navigationController.navigationBar];
     [self.navigationController.navigationBar
         setBackgroundImage:[DCInterfaceStyle navigationBarBackgroundImage]
@@ -243,6 +249,71 @@
     }
     NSAssert(0, @"Unexpected state");
     abort();
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    UIView *header = self.tableView.tableHeaderView;
+    CGFloat targetWidth = CGRectGetWidth(self.tableView.bounds);
+    if (header && targetWidth > 320.0f) {
+        BOOL changed = NO;
+        CGRect hf = header.frame;
+        if (fabs(hf.size.width - targetWidth) > 0.5f) {
+            hf.size.width = targetWidth;
+            header.frame = hf;
+            changed = YES;
+        }
+        for (UIView *sub in header.subviews) {
+            CGRect sf = sub.frame;
+            if (sf.size.width >= 318.0f && sf.origin.x <= 1.0f) {
+                sf.size.width = targetWidth - sf.origin.x;
+                sub.frame = sf;
+                sub.autoresizingMask |= UIViewAutoresizingFlexibleWidth;
+            }
+        }
+        if (self.bannerView) {
+            CGRect bf = self.bannerView.frame;
+            if (fabs(bf.size.width - targetWidth) > 0.5f) {
+                bf.size.width = targetWidth;
+                self.bannerView.frame = bf;
+            }
+            for (UIView *sub in self.bannerView.subviews) {
+                if ([sub isKindOfClass:[UIImageView class]]) {
+                    CGRect sf = sub.frame;
+                    if (sf.size.width >= 318.0f && sf.origin.x <= 1.0f) {
+                        sf.size.width = targetWidth - sf.origin.x;
+                        sub.frame = sf;
+                        sub.autoresizingMask |= UIViewAutoresizingFlexibleWidth;
+                    }
+                }
+            }
+        }
+        if (self.username) {
+            CGRect uf = self.username.frame;
+            uf.size.width = targetWidth - uf.origin.x - 16.0f;
+            self.username.frame = uf;
+        }
+        if (self.trueusername) {
+            CGRect tf = self.trueusername.frame;
+            tf.size.width = targetWidth - tf.origin.x - 16.0f;
+            self.trueusername.frame = tf;
+        }
+        if (self.pronouns) {
+            CGRect pf = self.pronouns.frame;
+            pf.size.width = targetWidth - pf.origin.x - 16.0f;
+            self.pronouns.frame = pf;
+        }
+        if (changed) {
+            self.tableView.tableHeaderView = header;
+        }
+    }
+}
+
+- (void)tableView:(UITableView *)tableView
+  willDisplayCell:(UITableViewCell *)cell
+forRowAtIndexPath:(NSIndexPath *)indexPath {
+    cell.backgroundColor = [UIColor clearColor];
+    cell.contentView.backgroundColor = [UIColor clearColor];
 }
 
 - (CGFloat)tableView:(UITableView *)tableView

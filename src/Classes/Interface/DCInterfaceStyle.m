@@ -44,11 +44,16 @@ static UIFont *DCNavigationTitleFont(void) {
 + (void)applyNavigationTitleStyleToBar:(UINavigationBar *)navigationBar {
     if (!navigationBar) return;
     UIFont *font = DCNavigationTitleFont();
+    NSShadow *shadow = [[NSShadow alloc] init];
+    shadow.shadowColor = [UIColor blackColor];
+    shadow.shadowOffset = CGSizeMake(0.0f, -1.0f);
+    navigationBar.barStyle = UIBarStyleBlack;
+    navigationBar.translucent = NO;
+    navigationBar.tintColor = [UIColor whiteColor];
     navigationBar.titleTextAttributes = @{
-        UITextAttributeFont : font,
-        UITextAttributeTextColor : [UIColor whiteColor],
-        UITextAttributeTextShadowColor : [UIColor blackColor],
-        UITextAttributeTextShadowOffset : [NSValue valueWithUIOffset:UIOffsetMake(0.0f, -1.0f)]
+        NSFontAttributeName : font,
+        NSForegroundColorAttributeName : [UIColor whiteColor],
+        NSShadowAttributeName : shadow
     };
 }
 

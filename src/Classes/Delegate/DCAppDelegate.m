@@ -717,6 +717,32 @@ static void DCHydrateCachedPrivateChannelIcon(DCChannel *channel) {
     DCSetConsoleLoggingEnabled([[NSUserDefaults standardUserDefaults] boolForKey:@"developerConsoleLogging"]);
     DCConfigureMediaAudioSession();
 
+    // iOS 7+/10.3 compatibility: light status bar, opaque navbars, white bar button text
+    [application setStatusBarHidden:NO withAnimation:UIStatusBarAnimationNone];
+    [application setStatusBarStyle:UIStatusBarStyleLightContent animated:NO];
+    if ([UINavigationBar respondsToSelector:@selector(appearance)]) {
+        UINavigationBar *navAppearance = [UINavigationBar appearance];
+        navAppearance.barStyle = UIBarStyleBlack;
+        navAppearance.translucent = NO;
+        navAppearance.tintColor = [UIColor whiteColor];
+        navAppearance.titleTextAttributes = @{
+            NSForegroundColorAttributeName : [UIColor whiteColor]
+        };
+    }
+    if ([UIBarButtonItem respondsToSelector:@selector(appearance)]) {
+        UIBarButtonItem *barBtnAppearance = [UIBarButtonItem appearance];
+        [barBtnAppearance setTintColor:[UIColor whiteColor]];
+        [barBtnAppearance setTitleTextAttributes:@{
+            NSForegroundColorAttributeName : [UIColor whiteColor]
+        } forState:UIControlStateNormal];
+        [barBtnAppearance setTitleTextAttributes:@{
+            NSForegroundColorAttributeName : [UIColor colorWithWhite:1.0f alpha:0.65f]
+        } forState:UIControlStateHighlighted];
+        [barBtnAppearance setTitleTextAttributes:@{
+            NSForegroundColorAttributeName : [UIColor colorWithWhite:1.0f alpha:0.4f]
+        } forState:UIControlStateDisabled];
+    }
+
     DC_LAUNCH_MARK(@"console/audio configuration %.3fs", DCPerfNow() - phaseStarted);
     phaseStarted = DCPerfNow();
 
